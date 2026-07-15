@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>英語アウトプット特訓 14 Days</title>
+<style>
+  :root{
+    --navy-deep:#0b1226;
+    --navy:#121c38;
+    --card:#1a2748;
+    --card-edge:#2b3c68;
+    --ink:#eef2ff;
+    --ink-dim:#9fb0d8;
+    --accent:#ffd166;
+    --ok:#4ade80;
+    --ok-bg:rgba(74,222,128,.12);
+    --ng:#fb7185;
+    --ng-bg:rgba(251,113,133,.12);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",Meiryo,sans-serif;
+    background:linear-gradient(160deg,var(--navy-deep) 0%,var(--navy) 60%,#16224a 100%);
+    color:var(--ink);min-height:100vh;line-height:1.65;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 60px;}
+  .day-tag{display:inline-block;font-size:12px;letter-spacing:.18em;color:var(--accent);
+    border:1px solid var(--accent);border-radius:999px;padding:2px 12px;margin-bottom:10px;}
+  h1{font-size:22px;font-weight:700;margin-bottom:4px;}
+  .subtitle{font-size:13px;color:var(--ink-dim);margin-bottom:18px;}
+  .home-link{font-size:13px;color:var(--ink-dim);cursor:pointer;margin-bottom:12px;display:inline-block;}
+  .home-link:hover{color:var(--accent);}
+
+  /* day grid */
+  .day-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .day-cell{
+    background:var(--card);border:1px solid var(--card-edge);border-radius:12px;
+    padding:12px 12px 10px;cursor:pointer;position:relative;
+  }
+  .day-cell:active{transform:scale(.97);}
+  .day-cell .dnum{font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:700;}
+  .day-cell .dtheme{font-size:13px;font-weight:700;margin-top:2px;}
+  .day-cell .dsub{font-size:11px;color:var(--ink-dim);margin-top:2px;}
+  .day-cell .dscore{position:absolute;top:10px;right:10px;font-size:12px;color:var(--ok);font-weight:700;}
+
+  /* pipeline overview */
+  .pipe{display:flex;flex-direction:column;}
+  .pipe-card{background:var(--card);border:1px solid var(--card-edge);border-radius:14px;padding:14px 16px 12px;position:relative;}
+  .pipe-arrow{text-align:center;color:var(--accent);font-size:16px;line-height:1;padding:4px 0;}
+  .step-num{font-size:11px;letter-spacing:.15em;color:var(--accent);font-weight:700;}
+  .pipe-card h2{font-size:15px;margin:2px 0 2px;}
+  .pipe-card p{font-size:12px;color:var(--ink-dim);}
+  .start-btn{display:block;width:100%;margin-top:20px;padding:15px;border:none;border-radius:12px;
+    background:var(--accent);color:#1a2233;font-size:16px;font-weight:700;cursor:pointer;}
+  .start-btn:active{transform:scale(.98);}
+
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .topbar .sec-label{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em;}
+  .topbar .count{font-size:12px;color:var(--ink-dim);}
+  .pbar{height:6px;background:#0e1730;border-radius:99px;overflow:hidden;margin-bottom:18px;}
+  .pbar>div{height:100%;background:var(--accent);width:0%;transition:width .3s;}
+
+  .q-card{background:var(--card);border:1px solid var(--card-edge);border-radius:14px;padding:20px 16px;margin-bottom:14px;}
+  .q-jp{font-size:19px;font-weight:700;margin-bottom:4px;}
+  .q-hint{font-size:12px;color:var(--ink-dim);margin-bottom:12px;}
+  input[type=text]{width:100%;padding:13px 14px;border-radius:10px;border:1.5px solid var(--card-edge);
+    background:#0e1730;color:var(--ink);font-size:16px;outline:none;}
+  input[type=text]:focus{border-color:var(--accent);}
+  .btn-row{display:flex;gap:10px;margin-top:14px;}
+  button.main{flex:1;padding:13px;border:none;border-radius:10px;background:var(--accent);
+    color:#1a2233;font-size:15px;font-weight:700;cursor:pointer;}
+  button.ghost{padding:13px 16px;border:1px solid var(--card-edge);border-radius:10px;
+    background:transparent;color:var(--ink-dim);font-size:14px;cursor:pointer;}
+  button:disabled{opacity:.4;cursor:default;}
+  .key-hint{font-size:11px;color:var(--ink-dim);text-align:center;margin-top:8px;}
+
+  .grp{margin-bottom:12px;}
+  .grp-label{font-size:12px;color:var(--ink-dim);margin-bottom:6px;letter-spacing:.05em;}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{padding:8px 13px;border-radius:999px;border:1.5px solid var(--card-edge);
+    background:#0e1730;color:var(--ink);font-size:13.5px;cursor:pointer;user-select:none;}
+  .chip.sel{background:var(--accent);color:#1a2233;border-color:var(--accent);font-weight:700;}
+  .chip.correct-mark{border-color:var(--ok);color:var(--ok);}
+  .chip.sel.correct-mark{background:var(--ok);color:#0b1226;}
+  .chip.wrong-mark{border-color:var(--ng);color:var(--ng);background:#0e1730;}
+
+  .fb{border-radius:12px;padding:14px;margin-top:14px;font-size:14px;display:none;}
+  .fb.ok{background:var(--ok-bg);border:1px solid var(--ok);display:block;}
+  .fb.ng{background:var(--ng-bg);border:1px solid var(--ng);display:block;}
+  .fb .verdict{font-weight:700;font-size:15px;margin-bottom:6px;}
+  .fb.ok .verdict{color:var(--ok);}
+  .fb.ng .verdict{color:var(--ng);}
+  .fb .model{font-size:16px;font-weight:700;margin:4px 0;}
+  .fb .expl{font-size:13px;color:var(--ink-dim);margin-top:6px;}
+  .analysis-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px;}
+  .a-chip{font-size:12px;padding:4px 10px;border-radius:999px;
+    background:rgba(255,209,102,.14);border:1px solid var(--accent);color:var(--accent);}
+
+  .intro-card{background:var(--card);border:1px solid var(--card-edge);border-radius:14px;padding:24px 18px;text-align:center;}
+  .intro-card .big{font-size:34px;margin-bottom:8px;}
+  .intro-card h2{font-size:19px;margin-bottom:8px;}
+  .intro-card p{font-size:13.5px;color:var(--ink-dim);text-align:left;}
+  .score-line{display:flex;justify-content:space-between;padding:12px 4px;border-bottom:1px solid var(--card-edge);font-size:15px;}
+  .score-line b{color:var(--accent);}
+  .hidden{display:none;}
+  .done-mark{position:absolute;top:12px;right:14px;font-size:13px;color:var(--ok);font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<script>
+/* =====================================================
+   14日分データ
+   verb: "be" | "general"(助動詞は一般動詞扱い)
+   person: "1" | "2" | "3s" | "3p"
+   tense: "present" | "progressive" | "past" | "past_prog" | "modal"
+   ===================================================== */
+const DAYS = [
+
+/* ---------- DAY 1 ---------- */
+{ theme:"毎日の行動", sub:"現在形・3単現のs",
+words:[
+ {jp:"食べる",hint:"",ans:["eat"]},
+ {jp:"見る",hint:"テレビ・映画を〜",ans:["watch"]},
+ {jp:"行く",hint:"",ans:["go"]},
+ {jp:"聞く",hint:"音楽を〜",ans:["listen","listen to"]},
+ {jp:"忙しい",hint:"",ans:["busy"]},
+ {jp:"学校",hint:"",ans:["school"]},
+ {jp:"音楽",hint:"",ans:["music"]},
+ {jp:"今",hint:"",ans:["now"]},
+ {jp:"昨日",hint:"",ans:["yesterday"]},
+ {jp:"毎日",hint:"2語で",ans:["every day","everyday"],note:"正しくは every day(2語)。everyday は「毎日の」という形容詞。"}
+],
+grammar:[
+ {jp:"彼は毎朝パンを食べます。",verb:"general",person:"3s",tense:"present",
+  expl:"「食べる」は動作 → 一般動詞。「彼」は3人称単数。「毎朝〜します」は習慣 → 現在形。英語では eats(3単現のs)。"},
+ {jp:"私は昨日忙しかったです。",verb:"be",person:"1",tense:"past",
+  expl:"「忙しい」は状態 → be動詞。1人称×過去形 → I was busy yesterday."},
+ {jp:"その生徒たちは今テストを受けています。",verb:"be",person:"3p",tense:"progressive",
+  expl:"「〜しています」は現在進行形。動詞のカタマリは be + 〜ing で、beが助動詞のように働く → be動詞を選ぶ。3人称複数なので are。"},
+ {jp:"あなたは昨日サッカーをしましたか。",verb:"general",person:"2",tense:"past",
+  expl:"「サッカーをする」は動作 → 一般動詞。2人称×過去形の疑問文 → Did you play soccer yesterday?"},
+ {jp:"彼女は今音楽を聞いています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「聞く」自体は一般動詞だけど、進行形になったら be + 〜ing → be動詞の文として組み立てる。3人称単数 → is listening。"}
+],
+translate:[
+ {jp:"ケンゴはその映画を毎日見ます。",model:"Kengo watches the movie every day.",
+  ans:["kengo watches the movie every day","kengo watches that movie every day"],
+  tags:["一般動詞","3人称単数","現在形"],
+  expl:"一般動詞×3人称単数×現在形 → 3単現のsで watches。「毎日」は every day(2語)。"},
+ {jp:"私は今忙しいです。",model:"I am busy now.",ans:["i am busy now","i'm busy now"],
+  tags:["be動詞","1人称","現在形"],expl:"「忙しい」は状態 → be動詞。1人称×現在形 → am。"},
+ {jp:"彼らは今サッカーをしています。",model:"They are playing soccer now.",
+  ans:["they are playing soccer now","they're playing soccer now"],
+  tags:["be動詞(進行形)","3人称複数","現在進行形"],
+  expl:"「〜しています」→ be + 〜ing。3人称複数 → are playing。"},
+ {jp:"私は昨日学校に行きました。",model:"I went to school yesterday.",
+  ans:["i went to school yesterday"],tags:["一般動詞","1人称","過去形"],
+  expl:"go の過去形は不規則で went。「学校に」は to school。"},
+ {jp:"彼女は毎朝音楽を聞きます。",model:"She listens to music every morning.",
+  ans:["she listens to music every morning","she listens to the music every morning"],
+  tags:["一般動詞","3人称単数","現在形"],
+  expl:"3単現のsで listens。「〜を聞く」は listen **to** を忘れずに。"}
+]},
+
+/* ---------- DAY 2 ---------- */
+{ theme:"自己紹介と状態", sub:"be動詞の現在・過去",
+words:[
+ {jp:"学生",hint:"",ans:["student"]},
+ {jp:"先生",hint:"",ans:["teacher"]},
+ {jp:"友だち",hint:"",ans:["friend"]},
+ {jp:"幸せな",hint:"",ans:["happy"]},
+ {jp:"疲れた",hint:"",ans:["tired"]},
+ {jp:"眠い",hint:"",ans:["sleepy"]},
+ {jp:"親切な",hint:"",ans:["kind"]},
+ {jp:"おなかがすいた",hint:"",ans:["hungry"]},
+ {jp:"〜出身で",hint:"I'm 〜 Japan.",ans:["from"]},
+ {jp:"公園",hint:"",ans:["park"]}
+],
+grammar:[
+ {jp:"私は学生です。",verb:"be",person:"1",tense:"present",
+  expl:"「〜です」は状態 → be動詞。1人称×現在形 → I am a student."},
+ {jp:"彼らは今公園を走っています。",verb:"be",person:"3p",tense:"progressive",
+  expl:"「〜しています」→ be + 〜ing。3人称複数 → They are running in the park now."},
+ {jp:"あなたは疲れていますか。",verb:"be",person:"2",tense:"present",
+  expl:"ひっかけ!「〜ています」だけど tired は形容詞なので be動詞+形容詞の文。進行形ではない。Are you tired?"},
+ {jp:"ケンは昨日眠かったです。",verb:"be",person:"3s",tense:"past",
+  expl:"「眠い」は状態 → be動詞。3人称単数×過去形 → Ken was sleepy yesterday."},
+ {jp:"私の友だちは毎日英語を勉強します。",verb:"general",person:"3s",tense:"present",
+  expl:"「勉強する」は動作 → 一般動詞。my friend は3人称単数 → studies(3単現)。"}
+],
+translate:[
+ {jp:"私は学生です。",model:"I am a student.",ans:["i am a student","i'm a student"],
+  tags:["be動詞","1人称","現在形"],expl:"a を忘れずに。I am a student."},
+ {jp:"彼女は親切です。",model:"She is kind.",ans:["she is kind","she's kind"],
+  tags:["be動詞","3人称単数","現在形"],expl:"状態(親切)→ be動詞。3人称単数 → is。"},
+ {jp:"私たちは今おなかがすいています。",model:"We are hungry now.",
+  ans:["we are hungry now","we're hungry now"],
+  tags:["be動詞","1人称(複数)","現在形"],
+  expl:"「〜ています」だけど hungry は形容詞 → 進行形にしない。be動詞+形容詞。"},
+ {jp:"彼は昨日疲れていました。",model:"He was tired yesterday.",ans:["he was tired yesterday"],
+  tags:["be動詞","3人称単数","過去形"],expl:"be動詞の過去形:is → was。"},
+ {jp:"あなたは学生ですか。",model:"Are you a student?",ans:["are you a student"],
+  tags:["be動詞","2人称","現在形"],expl:"be動詞の疑問文は be を前に出すだけ。Are you 〜?"}
+]},
+
+/* ---------- DAY 3 ---------- */
+{ theme:"今していること", sub:"現在進行形",
+words:[
+ {jp:"走る",hint:"",ans:["run"]},
+ {jp:"泳ぐ",hint:"",ans:["swim"]},
+ {jp:"書く",hint:"",ans:["write"]},
+ {jp:"読む",hint:"",ans:["read"]},
+ {jp:"作る",hint:"",ans:["make"]},
+ {jp:"料理する",hint:"",ans:["cook"]},
+ {jp:"勉強する",hint:"",ans:["study"]},
+ {jp:"話す",hint:"",ans:["talk","speak"]},
+ {jp:"待つ",hint:"",ans:["wait","wait for"]},
+ {jp:"使う",hint:"",ans:["use"]}
+],
+grammar:[
+ {jp:"私は今宿題をしています。",verb:"be",person:"1",tense:"progressive",
+  expl:"「〜しています」→ be + 〜ing。1人称 → I am doing my homework now."},
+ {jp:"彼は毎週日曜日に泳ぎます。",verb:"general",person:"3s",tense:"present",
+  expl:"「毎週〜します」は習慣 → 現在形。一般動詞×3単 → swims。"},
+ {jp:"彼女たちは今夕食を作っています。",verb:"be",person:"3p",tense:"progressive",
+  expl:"進行形 → be動詞。3人称複数 → They are making dinner now."},
+ {jp:"あなたは今何を読んでいますか。",verb:"be",person:"2",tense:"progressive",
+  expl:"進行形の疑問文 → What are you reading now? beを前に出す。"},
+ {jp:"私は昨日手紙を書きました。",verb:"general",person:"1",tense:"past",
+  expl:"「昨日〜しました」→ 過去形。write の過去形は wrote(不規則)。"}
+],
+translate:[
+ {jp:"私は今英語を勉強しています。",model:"I am studying English now.",
+  ans:["i am studying english now","i'm studying english now"],
+  tags:["be動詞(進行形)","1人称","現在進行形"],expl:"study + ing = studying(yはそのまま)。"},
+ {jp:"彼は今走っています。",model:"He is running now.",
+  ans:["he is running now","he's running now"],
+  tags:["be動詞(進行形)","3人称単数","現在進行形"],
+  expl:"run → running(nを重ねる)。swimming, sitting も同じパターン。"},
+ {jp:"彼らは今テレビを見ています。",model:"They are watching TV now.",
+  ans:["they are watching tv now","they're watching tv now"],
+  tags:["be動詞(進行形)","3人称複数","現在進行形"],expl:"「テレビを見る」は watch TV。TVに the はつけない。"},
+ {jp:"彼女は今料理をしています。",model:"She is cooking now.",
+  ans:["she is cooking now","she's cooking now"],
+  tags:["be動詞(進行形)","3人称単数","現在進行形"],expl:"cook + ing = cooking。そのままつけるだけ。"},
+ {jp:"私は今バスを待っています。",model:"I am waiting for the bus now.",
+  ans:["i am waiting for the bus now","i'm waiting for the bus now","i am waiting for a bus now","i'm waiting for a bus now"],
+  tags:["be動詞(進行形)","1人称","現在進行形"],expl:"「〜を待つ」は wait **for**。forを忘れやすいので注意。"}
+]},
+
+/* ---------- DAY 4 ---------- */
+{ theme:"昨日のこと①", sub:"過去形(規則動詞 -ed)",
+words:[
+ {jp:"(スポーツを)する・遊ぶ",hint:"",ans:["play"]},
+ {jp:"楽しむ",hint:"",ans:["enjoy"]},
+ {jp:"手伝う",hint:"",ans:["help"]},
+ {jp:"訪れる",hint:"",ans:["visit"]},
+ {jp:"住む",hint:"",ans:["live"]},
+ {jp:"歩く",hint:"",ans:["walk"]},
+ {jp:"掃除する",hint:"",ans:["clean"]},
+ {jp:"終える",hint:"",ans:["finish"]},
+ {jp:"昨夜",hint:"2語で",ans:["last night"]},
+ {jp:"先週",hint:"2語で",ans:["last week"]}
+],
+grammar:[
+ {jp:"私は昨日部屋を掃除しました。",verb:"general",person:"1",tense:"past",
+  expl:"「昨日〜しました」→ 過去形。clean + ed = cleaned。"},
+ {jp:"トムは毎日公園を歩きます。",verb:"general",person:"3s",tense:"present",
+  expl:"「毎日」→ 現在形(習慣)。3単なので walks。過去とまちがえないように。"},
+ {jp:"彼らは昨夜サッカーを楽しみました。",verb:"general",person:"3p",tense:"past",
+  expl:"enjoy + ed = enjoyed。過去形は主語が何でも形は同じ(sはつかない)。"},
+ {jp:"私の母は今部屋を掃除しています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。My mother is cleaning the room now."},
+ {jp:"あなたは昨日おばあさんを訪ねましたか。",verb:"general",person:"2",tense:"past",
+  expl:"過去の疑問文は Did + 主語 + 動詞の原形。Did you visit your grandmother yesterday?"}
+],
+translate:[
+ {jp:"私は昨日サッカーをしました。",model:"I played soccer yesterday.",
+  ans:["i played soccer yesterday"],tags:["一般動詞","1人称","過去形"],
+  expl:"play + ed = played。過去形に3単現のsは不要。"},
+ {jp:"彼は昨夜英語を勉強しました。",model:"He studied English last night.",
+  ans:["he studied english last night"],tags:["一般動詞","3人称単数","過去形"],
+  expl:"study は y を i に変えて studied。"},
+ {jp:"彼女は先週おじさんを訪ねました。",model:"She visited her uncle last week.",
+  ans:["she visited her uncle last week"],tags:["一般動詞","3人称単数","過去形"],
+  expl:"visit + ed = visited。「彼女の」おじさんなので her uncle。"},
+ {jp:"私たちは昨日彼を手伝いました。",model:"We helped him yesterday.",
+  ans:["we helped him yesterday"],tags:["一般動詞","1人称(複数)","過去形"],
+  expl:"「彼を」は him(目的語の形)。he ではない。"},
+ {jp:"トムは昨夜宿題を終えました。",model:"Tom finished his homework last night.",
+  ans:["tom finished his homework last night","tom finished homework last night"],
+  tags:["一般動詞","3人称単数","過去形"],expl:"finish + ed = finished。「自分の宿題」なので his homework。"}
+]},
+
+/* ---------- DAY 5 ---------- */
+{ theme:"昨日のこと②", sub:"過去形(不規則動詞)",
+words:[
+ {jp:"行った",hint:"goの過去形",ans:["went"]},
+ {jp:"来た",hint:"comeの過去形",ans:["came"]},
+ {jp:"買った",hint:"buyの過去形",ans:["bought"]},
+ {jp:"食べた",hint:"eatの過去形",ans:["ate"]},
+ {jp:"見た",hint:"seeの過去形",ans:["saw"]},
+ {jp:"持っていた",hint:"haveの過去形",ans:["had"]},
+ {jp:"(写真を)撮った",hint:"takeの過去形",ans:["took"]},
+ {jp:"飲んだ",hint:"drinkの過去形",ans:["drank"]},
+ {jp:"図書館",hint:"",ans:["library"]},
+ {jp:"今朝",hint:"2語で",ans:["this morning"]}
+],
+grammar:[
+ {jp:"私は先週新しいかばんを買いました。",verb:"general",person:"1",tense:"past",
+  expl:"buy → bought(不規則)。「先週」last week が過去のサイン。"},
+ {jp:"彼は毎朝コーヒーを飲みます。",verb:"general",person:"3s",tense:"present",
+  expl:"「毎朝」→ 習慣 → 現在形。3単なので drinks。"},
+ {jp:"私たちは昨日博物館へ行きました。",verb:"general",person:"1",tense:"past",
+  expl:"「私たち」は1人称(の複数)。go → went。"},
+ {jp:"彼女は今写真を撮っています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。She is taking pictures now.(take → taking、eをとる)"},
+ {jp:"彼らは昨日その映画を見ました。",verb:"general",person:"3p",tense:"past",
+  expl:"see → saw(不規則)。They saw the movie yesterday."}
+],
+translate:[
+ {jp:"私は昨日図書館へ行きました。",model:"I went to the library yesterday.",
+  ans:["i went to the library yesterday","i went to library yesterday"],
+  tags:["一般動詞","1人称","過去形"],expl:"go → went。「〜へ」は to。"},
+ {jp:"彼は先週この本を買いました。",model:"He bought this book last week.",
+  ans:["he bought this book last week"],tags:["一般動詞","3人称単数","過去形"],
+  expl:"buy → bought。buyed は存在しないので注意。"},
+ {jp:"私たちは昨夜すしを食べました。",model:"We ate sushi last night.",
+  ans:["we ate sushi last night","we had sushi last night"],
+  tags:["一般動詞","1人称(複数)","過去形"],expl:"eat → ate。had sushi(食事をとる)でもOK。"},
+ {jp:"彼女は今朝たくさん写真を撮りました。",model:"She took many pictures this morning.",
+  ans:["she took many pictures this morning","she took a lot of pictures this morning","she took many photos this morning","she took a lot of photos this morning"],
+  tags:["一般動詞","3人称単数","過去形"],expl:"take → took。「写真を撮る」は take pictures。"},
+ {jp:"私は昨日トムに会いました。",model:"I saw Tom yesterday.",
+  ans:["i saw tom yesterday","i met tom yesterday"],
+  tags:["一般動詞","1人称","過去形"],expl:"see → saw。「会った」は met(meetの過去形)でもOK。"}
+]},
+
+/* ---------- DAY 6 ---------- */
+{ theme:"そのとき〜していた", sub:"過去進行形 was/were 〜ing",
+words:[
+ {jp:"眠る",hint:"",ans:["sleep"]},
+ {jp:"雨が降る",hint:"",ans:["rain"]},
+ {jp:"電話する",hint:"",ans:["call"]},
+ {jp:"昼食",hint:"",ans:["lunch"]},
+ {jp:"夕食",hint:"",ans:["dinner"]},
+ {jp:"台所",hint:"",ans:["kitchen"]},
+ {jp:"宿題",hint:"",ans:["homework"]},
+ {jp:"そのとき",hint:"1語で",ans:["then"]},
+ {jp:"風呂",hint:"",ans:["bath"]},
+ {jp:"皿を洗う",hint:"〜 the dishes",ans:["wash"]}
+],
+grammar:[
+ {jp:"私はそのとき眠っていました。",verb:"be",person:"1",tense:"past_prog",
+  expl:"「そのとき〜していました」→ 過去進行形 was/were + 〜ing。1人称 → I was sleeping then."},
+ {jp:"昨夜は雨が降っていました。",verb:"be",person:"3s",tense:"past_prog",
+  expl:"天気の主語は it(3人称単数)。It was raining last night."},
+ {jp:"彼は毎晩10時に寝ます。",verb:"general",person:"3s",tense:"present",
+  expl:"「毎晩」→ 習慣 → 現在形。ひっかからないように。He goes to bed at ten every night."},
+ {jp:"彼らはそのとき台所で夕食を作っていました。",verb:"be",person:"3p",tense:"past_prog",
+  expl:"過去進行形×3人称複数 → were。They were making dinner in the kitchen then."},
+ {jp:"あなたはそのとき何をしていましたか。",verb:"be",person:"2",tense:"past_prog",
+  expl:"What were you doing then? 過去進行形の疑問文は was/were を前に。"}
+],
+translate:[
+ {jp:"私はそのときテレビを見ていました。",model:"I was watching TV then.",
+  ans:["i was watching tv then","i was watching tv at that time"],
+  tags:["be動詞(進行形)","1人称","過去進行形"],expl:"現在進行形の am を was に変えるだけ。"},
+ {jp:"彼はそのとき眠っていました。",model:"He was sleeping then.",
+  ans:["he was sleeping then","he was sleeping at that time"],
+  tags:["be動詞(進行形)","3人称単数","過去進行形"],expl:"is → was。sleeping はそのまま。"},
+ {jp:"彼らはそのとき昼食を食べていました。",model:"They were eating lunch then.",
+  ans:["they were eating lunch then","they were having lunch then","they were eating lunch at that time","they were having lunch at that time"],
+  tags:["be動詞(進行形)","3人称複数","過去進行形"],expl:"複数なので were。having lunch でもOK。"},
+ {jp:"雨が降っていました。",model:"It was raining.",
+  ans:["it was raining"],tags:["be動詞(進行形)","3人称単数","過去進行形"],
+  expl:"天気は It を主語にする。It was raining."},
+ {jp:"私たちはそのとき音楽を聞いていました。",model:"We were listening to music then.",
+  ans:["we were listening to music then","we were listening to music at that time","we were listening to the music then"],
+  tags:["be動詞(進行形)","1人称(複数)","過去進行形"],expl:"we → were。listen **to** を忘れずに。"}
+]},
+
+/* ---------- DAY 7 ---------- */
+{ theme:"できること・お願い", sub:"助動詞 can / Can you〜?",
+words:[
+ {jp:"ピアノ",hint:"",ans:["piano"]},
+ {jp:"速く",hint:"",ans:["fast"]},
+ {jp:"上手に",hint:"",ans:["well"]},
+ {jp:"開ける",hint:"",ans:["open"]},
+ {jp:"閉める",hint:"",ans:["close"]},
+ {jp:"窓",hint:"",ans:["window"]},
+ {jp:"ドア",hint:"",ans:["door"]},
+ {jp:"質問",hint:"",ans:["question"]},
+ {jp:"歌う",hint:"",ans:["sing"]},
+ {jp:"運転する",hint:"",ans:["drive"]}
+],
+grammar:[
+ {jp:"彼女は速く泳げます。",verb:"general",person:"3s",tense:"modal",
+  expl:"「〜できる」→ 助動詞 can。can のあとは動詞の原形なので swims にしない。She can swim fast."},
+ {jp:"窓を開けてくれますか。",verb:"general",person:"2",tense:"modal",
+  expl:"お願いの Can you 〜? 主語は「あなた」。Can you open the window?"},
+ {jp:"私は昨日ピアノを弾きました。",verb:"general",person:"1",tense:"past",
+  expl:"「昨日〜しました」→ 過去形。I played the piano yesterday.(楽器には the)"},
+ {jp:"トムは今ギターを弾いています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。Tom is playing the guitar now."},
+ {jp:"私の父は車を運転できます。",verb:"general",person:"3s",tense:"modal",
+  expl:"can + 原形。3単でも can drives にはならない。My father can drive a car."}
+],
+translate:[
+ {jp:"私は速く走れます。",model:"I can run fast.",ans:["i can run fast"],
+  tags:["一般動詞","1人称","助動詞 can"],expl:"can + 動詞の原形。"},
+ {jp:"彼女は上手に歌えます。",model:"She can sing well.",ans:["she can sing well"],
+  tags:["一般動詞","3人称単数","助動詞 can"],
+  expl:"重要:canがあると3単現のsは消える。sings にしない。"},
+ {jp:"ドアを閉めてくれますか。",model:"Can you close the door?",
+  ans:["can you close the door","can you close the door please","could you close the door","could you close the door please"],
+  tags:["一般動詞","2人称","助動詞 can(依頼)"],expl:"お願いの定番 Can you 〜? Could だとより丁寧。"},
+ {jp:"ここに座ってもいいですか。",model:"Can I sit here?",
+  ans:["can i sit here","may i sit here","could i sit here"],
+  tags:["一般動詞","1人称","助動詞 can(許可)"],
+  expl:"Can you(相手に頼む)と Can I(自分がしていいか)の使い分け。"},
+ {jp:"彼は英語を話せますか。",model:"Can he speak English?",
+  ans:["can he speak english"],tags:["一般動詞","3人称単数","助動詞 can"],
+  expl:"canの疑問文は can を前に出すだけ。Does は使わない。"}
+]},
+
+/* ---------- DAY 8 ---------- */
+{ theme:"未来のこと", sub:"助動詞 will",
+words:[
+ {jp:"明日",hint:"",ans:["tomorrow"]},
+ {jp:"来週",hint:"2語で",ans:["next week"]},
+ {jp:"晴れた",hint:"",ans:["sunny"]},
+ {jp:"雨の",hint:"",ans:["rainy"]},
+ {jp:"天気",hint:"",ans:["weather"]},
+ {jp:"買い物",hint:"",ans:["shopping"]},
+ {jp:"到着する",hint:"",ans:["arrive"]},
+ {jp:"すぐに",hint:"",ans:["soon"]},
+ {jp:"あとで",hint:"",ans:["later"]},
+ {jp:"ひまな",hint:"",ans:["free"]}
+],
+grammar:[
+ {jp:"私は明日おじを訪ねるつもりです。",verb:"general",person:"1",tense:"modal",
+  expl:"「明日〜するつもり」→ 未来 → 助動詞 will。I will visit my uncle tomorrow."},
+ {jp:"彼は明日サッカーをするでしょう。",verb:"general",person:"3s",tense:"modal",
+  expl:"will + 原形。3単でも will plays にしない。He will play soccer tomorrow."},
+ {jp:"私は今買い物をしています。",verb:"be",person:"1",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。I am shopping now."},
+ {jp:"彼らは来週京都へ行くつもりです。",verb:"general",person:"3p",tense:"modal",
+  expl:"未来 → will。They will go to Kyoto next week.(be going to でも表せる)"},
+ {jp:"あなたは昨日ひまでしたか。",verb:"be",person:"2",tense:"past",
+  expl:"「ひまな free」は状態 → be動詞。過去の疑問文 → Were you free yesterday?"}
+],
+translate:[
+ {jp:"私は明日彼に電話します。",model:"I will call him tomorrow.",
+  ans:["i will call him tomorrow","i'll call him tomorrow"],
+  tags:["一般動詞","1人称","助動詞 will"],expl:"未来のことは will + 原形。I'll と短縮もOK。"},
+ {jp:"彼女は来週おばあさんを訪ねるつもりです。",model:"She will visit her grandmother next week.",
+  ans:["she will visit her grandmother next week","she's going to visit her grandmother next week","she is going to visit her grandmother next week"],
+  tags:["一般動詞","3人称単数","助動詞 will"],expl:"will visit(sはつけない)。be going to でも正解。"},
+ {jp:"明日は晴れるでしょう。",model:"It will be sunny tomorrow.",
+  ans:["it will be sunny tomorrow","it'll be sunny tomorrow"],
+  tags:["助動詞 will + be","3人称単数","未来"],
+  expl:"天気は It が主語。will のあとの be動詞は原形の be になる(is にしない)。"},
+ {jp:"彼らはすぐに到着するでしょう。",model:"They will arrive soon.",
+  ans:["they will arrive soon","they'll arrive soon"],
+  tags:["一般動詞","3人称複数","助動詞 will"],expl:"will arrive。soon(すぐに)は文末。"},
+ {jp:"私は明日ひまです。",model:"I will be free tomorrow.",
+  ans:["i will be free tomorrow","i'll be free tomorrow","i am free tomorrow","i'm free tomorrow"],
+  tags:["助動詞 will + be","1人称","未来"],expl:"未来の状態は will be 〜。I am free tomorrow. も日常会話ではOK。"}
+]},
+
+/* ---------- DAY 9 ---------- */
+{ theme:"しなきゃ・した方がいい", sub:"助動詞 must / should / have to",
+words:[
+ {jp:"早く",hint:"時刻が〜",ans:["early"]},
+ {jp:"起きる",hint:"2語で",ans:["get up"]},
+ {jp:"寝る",hint:"3語で",ans:["go to bed"]},
+ {jp:"野菜",hint:"",ans:["vegetable","vegetables"]},
+ {jp:"水",hint:"",ans:["water"]},
+ {jp:"休む",hint:"",ans:["rest"]},
+ {jp:"医者",hint:"",ans:["doctor"]},
+ {jp:"持ってくる",hint:"",ans:["bring"]},
+ {jp:"急ぐ",hint:"",ans:["hurry"]},
+ {jp:"心配する",hint:"",ans:["worry"]}
+],
+grammar:[
+ {jp:"あなたは早く寝るべきです。",verb:"general",person:"2",tense:"modal",
+  expl:"「〜すべき」→ 助動詞 should。You should go to bed early."},
+ {jp:"私は今日宿題を終えなければなりません。",verb:"general",person:"1",tense:"modal",
+  expl:"「〜しなければならない」→ must / have to。I must finish my homework today."},
+ {jp:"彼は今医者と話しています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。He is talking with the doctor now."},
+ {jp:"彼女は毎朝6時に起きます。",verb:"general",person:"3s",tense:"present",
+  expl:"習慣 → 現在形。3単なので gets up。She gets up at six every morning."},
+ {jp:"私たちは急がなければなりません。",verb:"general",person:"1",tense:"modal",
+  expl:"「私たち」は1人称(複数)。We must hurry. / We have to hurry."}
+],
+translate:[
+ {jp:"あなたはもっと野菜を食べるべきです。",model:"You should eat more vegetables.",
+  ans:["you should eat more vegetables"],tags:["一般動詞","2人称","助動詞 should"],
+  expl:"should(〜した方がいい・すべき)+ 原形。"},
+ {jp:"私は早く起きなければなりません。",model:"I must get up early.",
+  ans:["i must get up early","i have to get up early"],
+  tags:["一般動詞","1人称","助動詞 must"],expl:"must と have to はほぼ同じ意味。両方OK。"},
+ {jp:"彼は休むべきです。",model:"He should rest.",
+  ans:["he should rest","he should take a rest"],
+  tags:["一般動詞","3人称単数","助動詞 should"],expl:"should のあとは原形。rests にしない。"},
+ {jp:"あなたは心配しなくてもいいです。",model:"You don't have to worry.",
+  ans:["you don't have to worry","you do not have to worry"],
+  tags:["一般動詞","2人称","助動詞(不要)"],
+  expl:"don't have to = 〜しなくてよい。must not(してはいけない)との違いに注意。"},
+ {jp:"私たちは水を飲むべきです。",model:"We should drink water.",
+  ans:["we should drink water"],tags:["一般動詞","1人称(複数)","助動詞 should"],
+  expl:"should + drink(原形)。"}
+]},
+
+/* ---------- DAY 10 ---------- */
+{ theme:"たずねる", sub:"疑問文ミックス(疑問詞)",
+words:[
+ {jp:"何",hint:"",ans:["what"]},
+ {jp:"どこ",hint:"",ans:["where"]},
+ {jp:"いつ",hint:"",ans:["when"]},
+ {jp:"だれ",hint:"",ans:["who"]},
+ {jp:"なぜ",hint:"",ans:["why"]},
+ {jp:"どのように",hint:"",ans:["how"]},
+ {jp:"時間",hint:"",ans:["time"]},
+ {jp:"週末",hint:"",ans:["weekend"]},
+ {jp:"お気に入りの",hint:"",ans:["favorite","favourite"]},
+ {jp:"スポーツ",hint:"",ans:["sport","sports"]}
+],
+grammar:[
+ {jp:"あなたは何のスポーツが好きですか。",verb:"general",person:"2",tense:"present",
+  expl:"「好き like」は一般動詞。What sport(s) do you like?"},
+ {jp:"彼は今どこで勉強していますか。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜していますか」→ 進行形 → be動詞。Where is he studying now?"},
+ {jp:"あなたは昨日どこへ行きましたか。",verb:"general",person:"2",tense:"past",
+  expl:"過去の疑問文 → Did。Where did you go yesterday?"},
+ {jp:"彼女は泳げますか。",verb:"general",person:"3s",tense:"modal",
+  expl:"can の疑問文 → Can she swim? Does は使わない。"},
+ {jp:"あなたのお母さんは先生ですか。",verb:"be",person:"3s",tense:"present",
+  expl:"「〜ですか」(職業=状態)→ be動詞。your mother は3人称単数。Is your mother a teacher?"}
+],
+translate:[
+ {jp:"あなたは何が好きですか。",model:"What do you like?",
+  ans:["what do you like"],tags:["一般動詞","2人称","現在形(疑問文)"],
+  expl:"疑問詞 What + do you + 原形。"},
+ {jp:"彼は今何をしていますか。",model:"What is he doing now?",
+  ans:["what is he doing now","what's he doing now"],
+  tags:["be動詞(進行形)","3人称単数","現在進行形(疑問文)"],
+  expl:"進行形の疑問文:疑問詞 + be + 主語 + 〜ing。"},
+ {jp:"あなたは昨日どこへ行きましたか。",model:"Where did you go yesterday?",
+  ans:["where did you go yesterday"],tags:["一般動詞","2人称","過去形(疑問文)"],
+  expl:"Did のあとは原形 go。went にしない。"},
+ {jp:"あなたは何時に起きますか。",model:"What time do you get up?",
+  ans:["what time do you get up"],tags:["一般動詞","2人称","現在形(疑問文)"],
+  expl:"「何時に」= What time。そのあとは普通の疑問文の語順。"},
+ {jp:"彼女はピアノを弾けますか。",model:"Can she play the piano?",
+  ans:["can she play the piano","can she play piano"],
+  tags:["一般動詞","3人称単数","助動詞 can(疑問文)"],
+  expl:"楽器には the をつけるのが基本(play the piano)。"}
+]},
+
+/* ---------- DAY 11 ---------- */
+{ theme:"ちがうと言う", sub:"否定文ミックス",
+words:[
+ {jp:"肉",hint:"",ans:["meat"]},
+ {jp:"魚",hint:"",ans:["fish"]},
+ {jp:"牛乳",hint:"",ans:["milk"]},
+ {jp:"犬",hint:"",ans:["dog"]},
+ {jp:"ねこ",hint:"",ans:["cat"]},
+ {jp:"車",hint:"",ans:["car"]},
+ {jp:"自転車",hint:"",ans:["bike","bicycle"]},
+ {jp:"兄・弟",hint:"",ans:["brother"]},
+ {jp:"姉・妹",hint:"",ans:["sister"]},
+ {jp:"ペット",hint:"",ans:["pet"]}
+],
+grammar:[
+ {jp:"私は牛乳を飲みません。",verb:"general",person:"1",tense:"present",
+  expl:"一般動詞の否定 → don't + 原形。I don't drink milk."},
+ {jp:"彼は昨日学校に来ませんでした。",verb:"general",person:"3s",tense:"past",
+  expl:"過去の否定 → didn't + 原形。He didn't come to school yesterday."},
+ {jp:"彼女は今テレビを見ていません。",verb:"be",person:"3s",tense:"progressive",
+  expl:"進行形の否定は be + not。She isn't watching TV now."},
+ {jp:"私は泳げません。",verb:"general",person:"1",tense:"modal",
+  expl:"can の否定 → can't / cannot。I can't swim."},
+ {jp:"彼らは学生ではありません。",verb:"be",person:"3p",tense:"present",
+  expl:"be動詞の否定は be + not。They aren't students."}
+],
+translate:[
+ {jp:"私は魚が好きではありません。",model:"I don't like fish.",
+  ans:["i don't like fish","i do not like fish"],
+  tags:["一般動詞","1人称","現在形(否定文)"],expl:"一般動詞の否定 → don't + 原形。"},
+ {jp:"彼は車を持っていません。",model:"He doesn't have a car.",
+  ans:["he doesn't have a car","he does not have a car"],
+  tags:["一般動詞","3人称単数","現在形(否定文)"],
+  expl:"3単の否定は doesn't + **原形**。doesn't has にしない(超頻出ミス)。"},
+ {jp:"私は昨日テレビを見ませんでした。",model:"I didn't watch TV yesterday.",
+  ans:["i didn't watch tv yesterday","i did not watch tv yesterday"],
+  tags:["一般動詞","1人称","過去形(否定文)"],expl:"didn't + 原形 watch。watched にしない。"},
+ {jp:"彼女は今勉強していません。",model:"She isn't studying now.",
+  ans:["she isn't studying now","she is not studying now","she's not studying now"],
+  tags:["be動詞(進行形)","3人称単数","現在進行形(否定文)"],
+  expl:"進行形の否定は be動詞のあとに not。doesn't は使わない。"},
+ {jp:"私は運転できません。",model:"I can't drive.",
+  ans:["i can't drive","i cannot drive","i can not drive"],
+  tags:["一般動詞","1人称","助動詞 can(否定文)"],expl:"can't + 原形。"}
+]},
+
+/* ---------- DAY 12 ---------- */
+{ theme:"レストランで注文", sub:"Can I have / I'll have",
+words:[
+ {jp:"注文する",hint:"",ans:["order"]},
+ {jp:"メニュー",hint:"",ans:["menu"]},
+ {jp:"おすすめする",hint:"",ans:["recommend"]},
+ {jp:"お会計",hint:"",ans:["check","bill"]},
+ {jp:"持ち帰りで",hint:"2語で",ans:["to go"]},
+ {jp:"店内で",hint:"2語で",ans:["for here"]},
+ {jp:"おいしい",hint:"",ans:["delicious","good"]},
+ {jp:"飲み物",hint:"",ans:["drink"]},
+ {jp:"同じ",hint:"",ans:["same"]},
+ {jp:"お水",hint:"",ans:["water"]}
+],
+grammar:[
+ {jp:"コーヒーを一ついただけますか。",verb:"general",person:"1",tense:"modal",
+  expl:"注文の定番 Can I have 〜? 主語は「私」。Can I have a coffee?"},
+ {jp:"このスープはおいしいです。",verb:"be",person:"3s",tense:"present",
+  expl:"「おいしい」は状態 → be動詞。This soup is delicious."},
+ {jp:"私は今昼食を食べています。",verb:"be",person:"1",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。I am eating lunch now."},
+ {jp:"彼は昨日このレストランで夕食を食べました。",verb:"general",person:"3s",tense:"past",
+  expl:"「昨日〜しました」→ 過去形。He ate dinner at this restaurant yesterday."},
+ {jp:"あなたは何を注文するつもりですか。",verb:"general",person:"2",tense:"modal",
+  expl:"これから注文する → 未来 → will。What will you order?"}
+],
+translate:[
+ {jp:"ハンバーガーを一つください。",model:"Can I have a hamburger?",
+  ans:["can i have a hamburger","can i get a hamburger","could i have a hamburger","i'd like a hamburger","a hamburger please","hamburger please","i'll have a hamburger"],
+  tags:["一般動詞","1人称","助動詞 can(注文)"],
+  expl:"Can I have / Can I get / I'd like / I'll have、どれでも通じる。丁寧度が違うだけ。"},
+ {jp:"お水をいただけますか。",model:"Can I have some water?",
+  ans:["can i have some water","can i have water","could i have some water","water please","some water please"],
+  tags:["一般動詞","1人称","助動詞 can(注文)"],expl:"数えられない water には some をつけると自然。"},
+ {jp:"おすすめは何ですか。",model:"What do you recommend?",
+  ans:["what do you recommend"],tags:["一般動詞","2人称","現在形(疑問文)"],
+  expl:"直訳「あなたは何をおすすめしますか」。レストラン最強フレーズ。"},
+ {jp:"お会計をお願いします。",model:"Check, please.",
+  ans:["check please","can i have the check","can i have the check please","the check please","bill please","the bill please"],
+  tags:["注文フレーズ","-","-"],expl:"Check, please. だけで通じる。丁寧なら Can I have the check, please?"},
+ {jp:"私も同じものをお願いします。",model:"I'll have the same.",
+  ans:["i'll have the same","i will have the same","the same please","same please","i'll have the same please"],
+  tags:["一般動詞","1人称","助動詞 will(注文)"],
+  expl:"I'll have 〜 =「じゃあ私は〜で」。注文シーンでネイティブ最頻出。"}
+]},
+
+/* ---------- DAY 13 ---------- */
+{ theme:"場所と道案内", sub:"There is/are・前置詞",
+words:[
+ {jp:"駅",hint:"",ans:["station"]},
+ {jp:"〜の近くに",hint:"",ans:["near"]},
+ {jp:"〜の隣に",hint:"2語で",ans:["next to"]},
+ {jp:"郵便局",hint:"2語で",ans:["post office"]},
+ {jp:"銀行",hint:"",ans:["bank"]},
+ {jp:"店",hint:"",ans:["store","shop"]},
+ {jp:"まっすぐに",hint:"",ans:["straight"]},
+ {jp:"曲がる",hint:"",ans:["turn"]},
+ {jp:"角",hint:"",ans:["corner"]},
+ {jp:"町",hint:"",ans:["town"]}
+],
+grammar:[
+ {jp:"駅の近くに公園があります。",verb:"be",person:"3s",tense:"present",
+  expl:"「〜があります」→ There is/are(be動詞の文)。a park は単数なので There is。"},
+ {jp:"この町には図書館が2つあります。",verb:"be",person:"3p",tense:"present",
+  expl:"two libraries は複数 → There are。あるものの数で is/are が決まる。"},
+ {jp:"私は今駅へ歩いています。",verb:"be",person:"1",tense:"progressive",
+  expl:"「今〜しています」→ 進行形。I am walking to the station now."},
+ {jp:"銀行は郵便局の隣にあります。",verb:"be",person:"3s",tense:"present",
+  expl:"場所を表す文 → be動詞。The bank is next to the post office."},
+ {jp:"あなたはこの近くに住んでいますか。",verb:"general",person:"2",tense:"present",
+  expl:"ひっかけ!「住んでいます」は live で、進行形にしない動詞。Do you live near here?"}
+],
+translate:[
+ {jp:"駅の近くに公園があります。",model:"There is a park near the station.",
+  ans:["there is a park near the station","there's a park near the station"],
+  tags:["be動詞(There is)","3人称単数","現在形"],expl:"「〜があります」= There is + 単数。"},
+ {jp:"この町には図書館が2つあります。",model:"There are two libraries in this town.",
+  ans:["there are two libraries in this town"],
+  tags:["be動詞(There are)","3人称複数","現在形"],expl:"複数なら There are。library → libraries。"},
+ {jp:"銀行は郵便局の隣にあります。",model:"The bank is next to the post office.",
+  ans:["the bank is next to the post office"],
+  tags:["be動詞","3人称単数","現在形"],expl:"「〜の隣」= next to 〜。"},
+ {jp:"まっすぐ行って、その角を左に曲がってください。",model:"Go straight and turn left at the corner.",
+  ans:["go straight and turn left at the corner","go straight and turn left at the corner please","please go straight and turn left at the corner"],
+  tags:["命令文","(主語なし)","-"],expl:"道案内は命令文(動詞の原形から始める)。主語はいらない。"},
+ {jp:"私は駅の近くに住んでいます。",model:"I live near the station.",
+  ans:["i live near the station"],tags:["一般動詞","1人称","現在形"],
+  expl:"「住んでいます」でも live は現在形。am living にしないのがポイント。"}
+]},
+
+/* ---------- DAY 14 ---------- */
+{ theme:"総合復習", sub:"Day1〜13ミックス",
+words:[
+ {jp:"毎朝",hint:"2語で",ans:["every morning"]},
+ {jp:"一緒に",hint:"",ans:["together"]},
+ {jp:"楽しい",hint:"",ans:["fun"]},
+ {jp:"大切な",hint:"",ans:["important"]},
+ {jp:"練習する",hint:"",ans:["practice"]},
+ {jp:"英語",hint:"",ans:["english"]},
+ {jp:"答える",hint:"",ans:["answer"]},
+ {jp:"始める",hint:"",ans:["start","begin"]},
+ {jp:"夢",hint:"",ans:["dream"]},
+ {jp:"野球",hint:"",ans:["baseball"]}
+],
+grammar:[
+ {jp:"私は毎朝英語を練習します。",verb:"general",person:"1",tense:"present",
+  expl:"「毎朝」→ 習慣 → 現在形。I practice English every morning."},
+ {jp:"彼女はそのとき音楽を聞いていました。",verb:"be",person:"3s",tense:"past_prog",
+  expl:"「そのとき〜していました」→ 過去進行形。She was listening to music then."},
+ {jp:"彼らは明日野球をするでしょう。",verb:"general",person:"3p",tense:"modal",
+  expl:"「明日〜するでしょう」→ 未来 → will。They will play baseball tomorrow."},
+ {jp:"あなたは昨夜疲れていましたか。",verb:"be",person:"2",tense:"past",
+  expl:"tired は形容詞 → be動詞。過去の疑問文 → Were you tired last night?"},
+ {jp:"トムは今質問に答えています。",verb:"be",person:"3s",tense:"progressive",
+  expl:"「今〜しています」→ 進行形 → be動詞。Tom is answering the question now."}
+],
+translate:[
+ {jp:"私は毎日英語を練習します。",model:"I practice English every day.",
+  ans:["i practice english every day","i practice english everyday"],
+  tags:["一般動詞","1人称","現在形"],expl:"習慣 → 現在形。1人称なので s はつかない。"},
+ {jp:"彼は昨日図書館で勉強しました。",model:"He studied in the library yesterday.",
+  ans:["he studied in the library yesterday","he studied at the library yesterday"],
+  tags:["一般動詞","3人称単数","過去形"],expl:"study → studied。「図書館で」は in / at どちらもOK。"},
+ {jp:"彼女はそのとき眠っていました。",model:"She was sleeping then.",
+  ans:["she was sleeping then","she was sleeping at that time"],
+  tags:["be動詞(進行形)","3人称単数","過去進行形"],expl:"was + sleeping。Day 6の復習。"},
+ {jp:"私は明日早く起きます。",model:"I will get up early tomorrow.",
+  ans:["i will get up early tomorrow","i'll get up early tomorrow"],
+  tags:["一般動詞","1人称","助動詞 will"],expl:"未来 → will + get up(原形)。"},
+ {jp:"あなたは英語を話せますか。",model:"Can you speak English?",
+  ans:["can you speak english"],tags:["一般動詞","2人称","助動詞 can"],
+  expl:"can の疑問文 → Can you 〜? 14日間おつかれさま!"}
+]}
+];
+
+/* ================= STATE ================= */
+let state = { screen:"home", day:0, section:0, idx:0 };
+let results = DAYS.map(()=>({scores:[0,0,0],done:[false,false,false]}));
+const app = document.getElementById("app");
+
+/* ================= HELPERS ================= */
+function norm(s){
+  return s.toLowerCase().replace(/[’]/g,"'").replace(/[.,!?。、]/g,"").replace(/\s+/g," ").trim();
+}
+const VERB_LABEL={be:"be動詞",general:"一般動詞"};
+const PERSON_LABEL={"1":"1人称","2":"2人称","3s":"3人称単数","3p":"3人称複数"};
+const TENSE_LABEL={present:"現在形",progressive:"現在進行形",past:"過去形",past_prog:"過去進行形",modal:"助動詞"};
+
+function D(){return DAYS[state.day];}
+function R(){return results[state.day];}
+
+/* ================= RENDER ================= */
+function render(){
+  if(state.screen==="home")renderHome();
+  else if(state.screen==="overview")renderOverview();
+  else if(state.screen==="intro")renderIntro();
+  else if(state.screen==="s1")renderWord();
+  else if(state.screen==="s2")renderGrammar();
+  else if(state.screen==="s3")renderTranslate();
+  else if(state.screen==="result")renderResult();
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  app.innerHTML=`
+    <h1>英語アウトプット特訓</h1>
+    <div class="subtitle">単語 → 分析 → 英作文の3ステップ×14日。<br>Enterキーだけでサクサク進める。</div>
+    <div class="day-grid">
+      ${DAYS.map((d,i)=>{
+        const r=results[i];
+        const all=r.done[0]&&r.done[1]&&r.done[2];
+        const tot=r.scores[0]+r.scores[1]+r.scores[2];
+        const max=d.words.length+d.grammar.length+d.translate.length;
+        return `<div class="day-cell" data-day="${i}">
+          <div class="dnum">DAY ${i+1}</div>
+          <div class="dtheme">${d.theme}</div>
+          <div class="dsub">${d.sub}</div>
+          ${all?`<div class="dscore">✓ ${tot}/${max}</div>`:""}
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+  document.querySelectorAll(".day-cell").forEach(c=>{
+    c.onclick=()=>{state.day=+c.dataset.day;state.screen="overview";render();};
+  });
+}
+
+function renderOverview(){
+  const d=D(),r=R();
+  app.innerHTML=`
+    <span class="home-link" id="home">◀ ホームへ</span>
+    <div><span class="day-tag">DAY ${state.day+1}</span></div>
+    <h1>${d.theme}</h1>
+    <div class="subtitle">${d.sub}</div>
+    <div class="pipe">
+      <div class="pipe-card">
+        <div class="step-num">STEP 1</div>
+        <h2>単語瞬間変換 <span style="font-size:12px;color:var(--ink-dim)">全${d.words.length}問</span></h2>
+        <p>部品がないと文は作れない。3秒で変換。</p>
+        ${r.done[0]?`<div class="done-mark">✓ ${r.scores[0]}/${d.words.length}</div>`:""}
+      </div>
+      <div class="pipe-arrow">▼</div>
+      <div class="pipe-card">
+        <div class="step-num">STEP 2</div>
+        <h2>文の設計図を見抜く <span style="font-size:12px;color:var(--ink-dim)">全${d.grammar.length}問</span></h2>
+        <p>動詞タイプ×主語×時制を判定。</p>
+        ${r.done[1]?`<div class="done-mark">✓ ${r.scores[1]}/${d.grammar.length}</div>`:""}
+      </div>
+      <div class="pipe-arrow">▼</div>
+      <div class="pipe-card">
+        <div class="step-num">STEP 3</div>
+        <h2>和文英訳 <span style="font-size:12px;color:var(--ink-dim)">全${d.translate.length}問</span></h2>
+        <p>Step1の単語 × Step2の設計図 = 英文。</p>
+        ${r.done[2]?`<div class="done-mark">✓ ${r.scores[2]}/${d.translate.length}</div>`:""}
+      </div>
+    </div>
+    <button class="start-btn" id="go">スタート(Enter)</button>
+  `;
+  document.getElementById("home").onclick=()=>{state.screen="home";render();};
+  document.getElementById("go").onclick=()=>{state.section=0;state.screen="intro";render();};
+}
+
+const INTROS=[
+ {emoji:"⚡",title:"STEP 1|単語瞬間変換",body:"日本語 → 英語をすばやくタイプ。小文字でOK。3秒が目標。<br><br>Enterで答え合わせ → もう一度Enterで次へ。"},
+ {emoji:"🔍",title:"STEP 2|文の設計図を見抜く",body:"日本文を読んで3つ選ぶ。<br><br>① be動詞 or 一般動詞<br>② 主語(1人称/2人称/3単/3複)<br>③ 時制(現在/現在進行/過去/過去進行/助動詞)<br><br>⚠️ ルール:<br>・「〜しています/していました」→ 進行形 → <b>be動詞</b><br>・can / will / must / should → <b>助動詞</b>(一般動詞扱い)"},
+ {emoji:"✍️",title:"STEP 3|和文英訳",body:"Step1の単語とStep2の設計図がそのまま答えになる。大文字・ピリオドは採点で気にしなくてOK。"}
+];
+
+function renderIntro(){
+  const it=INTROS[state.section];
+  app.innerHTML=`
+    <div class="intro-card">
+      <div class="big">${it.emoji}</div>
+      <h2>${it.title}</h2>
+      <p>${it.body}</p>
+      <button class="start-btn" id="go">はじめる(Enter)</button>
+    </div>
+  `;
+  document.getElementById("go").onclick=()=>{
+    state.idx=0;R().scores[state.section]=0;
+    state.screen=["s1","s2","s3"][state.section];render();
+  };
+}
+
+/* ---------- STEP 1 ---------- */
+function renderWord(){
+  const q=D().words[state.idx],total=D().words.length;
+  app.innerHTML=topbar("STEP 1|単語瞬間変換",state.idx,total)+`
+    <div class="q-card">
+      <div class="q-jp">${q.jp}</div>
+      ${q.hint?`<div class="q-hint">ヒント:${q.hint}</div>`:'<div style="height:8px"></div>'}
+      <input type="text" id="inp" autocomplete="off" autocapitalize="off" placeholder="英語で入力 → Enter">
+      <div class="btn-row">
+        <button class="main" id="check">答え合わせ</button>
+        <button class="ghost" id="skip">スキップ</button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="btn-row hidden" id="nextrow"><button class="main" id="next">次へ ▶(Enter)</button></div>
+    </div>
+    <div class="key-hint">Enter = 答え合わせ / 次へ</div>
+  `;
+  const inp=document.getElementById("inp");
+  inp.focus();
+  const finish=(ok,userAns)=>{
+    const fb=document.getElementById("fb");
+    fb.className="fb "+(ok?"ok":"ng");
+    fb.innerHTML=`<div class="verdict">${ok?"◎ 正解!":"✗ 惜しい"}</div>
+      <div class="model">${q.ans[0]}</div>
+      ${q.note?`<div class="expl">${q.note}</div>`:""}
+      ${(!ok&&userAns)?`<div class="expl">あなたの答え:${userAns}</div>`:""}`;
+    if(ok)R().scores[0]++;
+    document.getElementById("check").disabled=true;
+    document.getElementById("skip").disabled=true;
+    inp.disabled=true;
+    document.getElementById("nextrow").classList.remove("hidden");
+    document.getElementById("next").onclick=advance1;
+  };
+  document.getElementById("check").onclick=()=>{
+    const v=norm(inp.value);
+    if(!v)return;
+    finish(q.ans.some(a=>norm(a)===v),inp.value.trim());
+  };
+  document.getElementById("skip").onclick=()=>finish(false,"");
+}
+function advance1(){
+  state.idx++;
+  if(state.idx>=D().words.length){R().done[0]=true;state.section=1;state.screen="intro";}
+  render();
+}
+
+/* ---------- STEP 2 ---------- */
+function renderGrammar(){
+  const q=D().grammar[state.idx],total=D().grammar.length;
+  app.innerHTML=topbar("STEP 2|文の設計図",state.idx,total)+`
+    <div class="q-card">
+      <div class="q-jp">${q.jp}</div>
+      <div style="height:10px"></div>
+      <div class="grp"><div class="grp-label">① 動詞のタイプ</div>
+        <div class="chips" data-g="verb">
+          <div class="chip" data-v="be">be動詞</div>
+          <div class="chip" data-v="general">一般動詞</div>
+        </div></div>
+      <div class="grp"><div class="grp-label">② 主語</div>
+        <div class="chips" data-g="person">
+          <div class="chip" data-v="1">1人称</div>
+          <div class="chip" data-v="2">2人称</div>
+          <div class="chip" data-v="3s">3人称単数</div>
+          <div class="chip" data-v="3p">3人称複数</div>
+        </div></div>
+      <div class="grp"><div class="grp-label">③ 時制・形</div>
+        <div class="chips" data-g="tense">
+          <div class="chip" data-v="present">現在形</div>
+          <div class="chip" data-v="progressive">現在進行形</div>
+          <div class="chip" data-v="past">過去形</div>
+          <div class="chip" data-v="past_prog">過去進行形</div>
+          <div class="chip" data-v="modal">助動詞</div>
+        </div></div>
+      <div class="btn-row"><button class="main" id="check" disabled>判定する</button></div>
+      <div class="fb" id="fb"></div>
+      <div class="btn-row hidden" id="nextrow"><button class="main" id="next">次へ ▶(Enter)</button></div>
+    </div>
+    <div class="key-hint">3つ選んだら Enter でも判定できる</div>
+  `;
+  const sel={verb:null,person:null,tense:null};
+  document.querySelectorAll(".chips").forEach(grp=>{
+    grp.querySelectorAll(".chip").forEach(ch=>{
+      ch.onclick=()=>{
+        if(document.getElementById("check").dataset.locked)return;
+        grp.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));
+        ch.classList.add("sel");
+        sel[grp.dataset.g]=ch.dataset.v;
+        document.getElementById("check").disabled=!(sel.verb&&sel.person&&sel.tense);
+      };
+    });
+  });
+  document.getElementById("check").onclick=()=>{
+    const btn=document.getElementById("check");
+    btn.dataset.locked="1";btn.disabled=true;
+    const ok=sel.verb===q.verb&&sel.person===q.person&&sel.tense===q.tense;
+    document.querySelectorAll(".chips").forEach(grp=>{
+      const key=grp.dataset.g,correct=q[key];
+      grp.querySelectorAll(".chip").forEach(c=>{
+        if(c.dataset.v===correct)c.classList.add("correct-mark");
+        else if(c.classList.contains("sel"))c.classList.add("wrong-mark");
+      });
+    });
+    const fb=document.getElementById("fb");
+    fb.className="fb "+(ok?"ok":"ng");
+    fb.innerHTML=`<div class="verdict">${ok?"◎ 正解!":"✗ 不正解"}</div>
+      <div class="analysis-chips">
+        <span class="a-chip">${VERB_LABEL[q.verb]}</span>
+        <span class="a-chip">${PERSON_LABEL[q.person]}</span>
+        <span class="a-chip">${TENSE_LABEL[q.tense]}</span>
+      </div>
+      <div class="expl">${q.expl}</div>`;
+    if(ok)R().scores[1]++;
+    document.getElementById("nextrow").classList.remove("hidden");
+    document.getElementById("next").onclick=advance2;
+  };
+}
+function advance2(){
+  state.idx++;
+  if(state.idx>=D().grammar.length){R().done[1]=true;state.section=2;state.screen="intro";}
+  render();
+}
+
+/* ---------- STEP 3 ---------- */
+function renderTranslate(){
+  const q=D().translate[state.idx],total=D().translate.length;
+  app.innerHTML=topbar("STEP 3|和文英訳",state.idx,total)+`
+    <div class="q-card">
+      <div class="q-jp">${q.jp}</div>
+      <div style="height:10px"></div>
+      <input type="text" id="inp" autocomplete="off" autocapitalize="off" placeholder="英文を入力 → Enter">
+      <div class="btn-row">
+        <button class="main" id="check">答え合わせ</button>
+        <button class="ghost" id="skip">スキップ</button>
+      </div>
+      <div class="fb" id="fb"></div>
+      <div class="btn-row hidden" id="nextrow"><button class="main" id="next">次へ ▶(Enter)</button></div>
+    </div>
+    <div class="key-hint">Enter = 答え合わせ / 次へ</div>
+  `;
+  const inp=document.getElementById("inp");
+  inp.focus();
+  const finish=(ok,userAns)=>{
+    const fb=document.getElementById("fb");
+    fb.className="fb "+(ok?"ok":"ng");
+    fb.innerHTML=`<div class="verdict">${ok?"◎ 正解!":"✗ 惜しい"}</div>
+      <div class="model">${q.model}</div>
+      <div class="analysis-chips">${q.tags.map(t=>`<span class="a-chip">${t}</span>`).join("")}</div>
+      <div class="expl">${q.expl}</div>
+      ${(!ok&&userAns)?`<div class="expl" style="margin-top:8px">あなたの答え:${userAns}</div>`:""}`;
+    if(ok)R().scores[2]++;
+    document.getElementById("check").disabled=true;
+    document.getElementById("skip").disabled=true;
+    inp.disabled=true;
+    document.getElementById("nextrow").classList.remove("hidden");
+    document.getElementById("next").onclick=advance3;
+  };
+  document.getElementById("check").onclick=()=>{
+    const v=norm(inp.value);
+    if(!v)return;
+    finish(q.ans.some(a=>norm(a)===v),inp.value.trim());
+  };
+  document.getElementById("skip").onclick=()=>finish(false,"");
+}
+function advance3(){
+  state.idx++;
+  if(state.idx>=D().translate.length){R().done[2]=true;state.screen="result";}
+  render();
+}
+
+/* ---------- RESULT ---------- */
+function renderResult(){
+  const d=D(),s=R().scores;
+  const total=s[0]+s[1]+s[2];
+  const max=d.words.length+d.grammar.length+d.translate.length;
+  const pct=Math.round(total/max*100);
+  let msg;
+  if(pct>=90)msg="完璧。単語→分析→英作の回路がつながってる。";
+  else if(pct>=70)msg="いい調子。間違えた問題だけもう一周すると定着する。";
+  else if(pct>=50)msg="Step1とStep2が固まるとStep3は自動的に書けるようになる。";
+  else msg="焦らなくてOK。まずStep1の単語だけ100%にしてから先へ。";
+  const hasNext=state.day<DAYS.length-1;
+  app.innerHTML=`
+    <div class="intro-card">
+      <div class="big">${pct>=70?"🎉":"📘"}</div>
+      <h2>Day ${state.day+1} 完了!</h2>
+      <div style="margin:16px 0 8px">
+        <div class="score-line"><span>STEP 1 単語</span><b>${s[0]} / ${d.words.length}</b></div>
+        <div class="score-line"><span>STEP 2 設計図</span><b>${s[1]} / ${d.grammar.length}</b></div>
+        <div class="score-line"><span>STEP 3 英訳</span><b>${s[2]} / ${d.translate.length}</b></div>
+        <div class="score-line" style="border:none"><span>合計</span><b>${total} / ${max}(${pct}%)</b></div>
+      </div>
+      <p style="text-align:center">${msg}</p>
+      ${hasNext?`<button class="start-btn" id="go">Day ${state.day+2} へ進む(Enter)</button>`:`<button class="start-btn" id="go">ホームへ(Enter)</button>`}
+      <div class="btn-row"><button class="ghost" id="home" style="flex:1">ホームに戻る</button></div>
+    </div>
+  `;
+  document.getElementById("go").onclick=()=>{
+    if(hasNext){state.day++;state.screen="overview";}
+    else state.screen="home";
+    render();
+  };
+  document.getElementById("home").onclick=()=>{state.screen="home";render();};
+}
+
+/* ---------- shared ---------- */
+function topbar(label,idx,total){
+  const pct=Math.round(idx/total*100);
+  return `
+    <span class="home-link" id="homelink">◀ ホーム</span>
+    <div class="topbar"><span class="sec-label">DAY ${state.day+1}|${label}</span><span class="count">${idx+1} / ${total}</span></div>
+    <div class="pbar"><div style="width:${pct}%"></div></div>
+  `;
+}
+/* home link delegation (rendered inside quiz screens) */
+document.addEventListener("click",e=>{
+  if(e.target.id==="homelink"){state.screen="home";render();}
+});
+
+/* ---------- GLOBAL ENTER KEY ---------- */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Enter")return;
+  e.preventDefault();
+  /* 1) 「次へ」が出ていれば次へ */
+  const nextrow=document.getElementById("nextrow");
+  const next=document.getElementById("next");
+  if(next&&nextrow&&!nextrow.classList.contains("hidden")){next.click();return;}
+  /* 2) 答え合わせ/判定ボタンが押せる状態なら押す */
+  const check=document.getElementById("check");
+  if(check&&!check.disabled&&!check.dataset.locked){check.click();return;}
+  /* 3) スタート系ボタン */
+  const go=document.getElementById("go");
+  if(go){go.click();}
+});
+
+render();
+</script>
+</body>
+</html>
